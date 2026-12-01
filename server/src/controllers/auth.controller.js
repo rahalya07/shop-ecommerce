@@ -131,10 +131,9 @@ async function issueOtp({ key, name, email, passwordHash, purpose }) {
     await sendOtpEmail({ to: email, name, otp, purpose });
   } catch (err) {
     console.error('OTP email delivery failed:', {
-      code: err?.code || 'SMTP_ERROR',
-      command: typeof err?.command === 'string' ? err.command.trim().split(/\s+/, 1)[0] : 'unknown',
-      port: err?.port,
-      responseCode: err?.responseCode,
+      provider: 'resend',
+      code: err?.code || 'RESEND_ERROR',
+      statusCode: err?.statusCode,
       name: err?.name || 'Error',
     });
     throw new HttpError(502, 'Could not send a verification email right now. Please try again later.');
