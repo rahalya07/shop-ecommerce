@@ -26,7 +26,7 @@ A full-stack online store. Customers can find products, manage their account, an
 - **API server:** Node.js and Express. It handles sign-in, product data, carts, checkout, and admin actions.
 - **Database:** MySQL stores accounts, products, categories, addresses, carts, orders, and payment records.
 - **Images:** New admin uploads go to Cloudinary. MySQL stores the image URL, not the image itself. Existing `/uploads/...` product images still use the server's local uploads folder.
-- **Email:** Resend sends one-time codes for registration, login, and password recovery. SMTP can send order confirmations. Without Resend settings, codes are printed in the server terminal during local development.
+- **Email:** Google SMTP sends one-time codes for registration, login, password recovery, and order confirmations. OTPs are printed to the console during local development, but never logged in production.
 - **Protection:** Passwords are hashed; one-time codes expire; private and admin actions require the right account; requests are validated and rate-limited.
 
 ## Important demo limitations
@@ -49,17 +49,20 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Add your Resend and Cloudinary credentials:
+Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Keep `NODE_ENV=development` locally to print OTPs to the terminal. Configure Google SMTP with a Google App Password, and add your Cloudinary credentials:
 
 ```text
-RESEND_API_KEY=your_resend_api_key
-RESEND_FROM_EMAIL=Shop <no-reply@your-verified-domain.com>
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=465
+SMTP_USER=your-gmail-address
+SMTP_PASS=your-google-app-password
+MAIL_FROM=Shop <your-gmail-address>
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Verify the sender domain in Resend before using it. Keep real credentials in `.env`; do not share or commit that file. SMTP settings are optional and used only for order confirmation emails.
+Enable 2-Step Verification on the Google account and create an App Password for SMTP. Keep real credentials in `.env`; do not share or commit that file. When SMTP is not configured in development, OTPs are printed to the terminal instead.
 
 Choose **one** database command:
 
@@ -92,4 +95,4 @@ The client uses `VITE_API_URL` as the API origin. Set it in Vercel to your Railw
 
 Vercel and Railway default domains are different sites. For refresh-token cookies, set `NODE_ENV=production` and `COOKIE_SAME_SITE=none` on Railway. A custom frontend and API domain under the same parent domain is more reliable where browsers restrict third-party cookies. Redeploy both services after changing their variables.
 
-On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend. SMTP variables are only needed if you want to send order-confirmation emails.
+On Railway, set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, and optionally `MAIL_FROM` on the backend service. Use a Google App Password for `SMTP_PASS`, then redeploy the backend.

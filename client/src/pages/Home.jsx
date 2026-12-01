@@ -50,7 +50,7 @@ export default function Home() {
 
   const { items, pagination, loading, error } = useSelector((state) => state.products);
   const categories = [
-    { slug: '', name: 'All Products', image_url: '/uploads/smart-watch.jpg' },
+    { slug: '', name: 'All Products', image_url: categoryList[0]?.image_url},
     ...categoryList,
   ];
 

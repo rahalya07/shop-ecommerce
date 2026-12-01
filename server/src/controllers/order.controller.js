@@ -153,20 +153,18 @@ export const checkout = asyncHandler(async (req, res) => {
     connection.release();
   }
 
-  // Send order confirmation email without rolling back a committed order if SMTP fails.
-  try {
-    await sendOrderConfirmationEmail({
-      to: req.user.email,
-      name: req.user.name,
-      orderId,
-      total,
-      items: lines,
-      paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery' : 'Card',
-      shippingAddress,
-    });
-  } catch (mailErr) {
+  // Send the receipt after responding so mail-provider delays don't hold up checkout.
+  void sendOrderConfirmationEmail({
+    to: req.user.email,
+    name: req.user.name,
+    orderId,
+    total,
+    items: lines,
+    paymentMethod: paymentMethod === 'cod' ? 'Cash on Delivery' : 'Card',
+    shippingAddress,
+  }).catch((mailErr) => {
     console.error('Order confirmation email failed:', mailErr.message);
-  }
+  });
 
   res.status(201).json({
     orderId,

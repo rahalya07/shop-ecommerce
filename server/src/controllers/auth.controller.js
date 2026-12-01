@@ -131,7 +131,7 @@ async function issueOtp({ key, name, email, passwordHash, purpose }) {
     await sendOtpEmail({ to: email, name, otp, purpose });
   } catch (err) {
     console.error('Email error:', err.message);
-    throw new HttpError(502, 'Could not send the OTP email. Check Resend settings in the backend environment.');
+    throw new HttpError(502, 'Could not send the OTP email. Check Google SMTP settings in the backend environment.');
   }
 }
 
