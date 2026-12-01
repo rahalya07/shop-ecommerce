@@ -3,7 +3,7 @@ import { api } from '../../api/client.js';
 import Message from '../../components/Message.jsx';
 import { Icon } from '../../components/Icons.jsx';
 
-// Add / edit product modal form supporting both local image upload and image URL.
+// Add / edit product modal form supporting Cloudinary image upload and image URL.
 export default function ProductForm({ product, onSaved, onCancel }) {
   const [form, setForm] = useState({
     name: product?.name || '',
@@ -65,7 +65,7 @@ export default function ProductForm({ product, onSaved, onCancel }) {
         <input id="p-name" name="name" className="input" value={form.name} onChange={handleChange} required />
       </div>
 
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="p-price">Price (INR)</label>
           <input id="p-price" name="price" type="number" step="0.01" min="0" className="input" value={form.price} onChange={handleChange} required />

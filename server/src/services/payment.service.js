@@ -1,8 +1,8 @@
 import { HttpError } from '../middleware/errorHandler.js';
 
 // Mock payment. To use a real gateway later (Stripe, Razorpay...),
-// replace the body of this function and keep the same return value.
-//
+
+
 // Test cards: any 16 digits works, except numbers ending in 0000 which are declined.
 export async function chargeCard({ cardNumber, amount }) {
   const digits = String(cardNumber || '').replace(/\s/g, '');

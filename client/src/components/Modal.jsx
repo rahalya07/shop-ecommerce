@@ -11,14 +11,14 @@ export default function Modal({ title, onClose, children }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-2 sm:p-3"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/70 p-2 sm:p-3"
       onMouseDown={onClose}
     >
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="card w-full max-w-md p-3 sm:p-4"
+        className="card max-h-[calc(100dvh-1rem)] w-full max-w-md overflow-y-auto p-3 overscroll-contain sm:max-h-[calc(100dvh-1.5rem)] sm:p-4"
         onMouseDown={(e) => e.stopPropagation()}
       >
         {/* Header */}

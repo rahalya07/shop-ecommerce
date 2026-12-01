@@ -1,6 +1,6 @@
 import crypto from 'crypto';
-import fs from 'fs';
 import path from 'path';
+import { v2 as cloudinary } from 'cloudinary';
 import { fileURLToPath } from 'url';
 import { HttpError } from './errorHandler.js';
 
@@ -41,6 +41,42 @@ function matchesMagicBytes(buf, ext) {
   return false;
 }
 
+function uploadToCloudinary(data) {
+  const credentials = {
+    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+    api_key: process.env.CLOUDINARY_API_KEY,
+    api_secret: process.env.CLOUDINARY_API_SECRET,
+  };
+  if (Object.values(credentials).some((value) => !value)) {
+    throw new HttpError(
+      503,
+      'Image uploads are not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, and CLOUDINARY_API_SECRET.'
+    );
+  }
+
+  cloudinary.config({ ...credentials, secure: true });
+
+  return new Promise((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: 'ecommerce/products',
+        public_id: crypto.randomUUID(),
+        resource_type: 'image',
+        overwrite: false,
+        unique_filename: false,
+      },
+      (error, result) => {
+        if (error) return reject(error);
+        if (!result?.secure_url || !result?.public_id || !result?.format) {
+          return reject(new Error('Cloudinary returned an incomplete image upload result'));
+        }
+        resolve(result);
+      }
+    );
+    stream.end(data);
+  });
+}
+
 // Parses a single image file from multipart/form-data without external dependencies.
 export function uploadSingleImage(req, res, next) {
   const contentType = req.headers['content-type'] || '';
@@ -69,7 +105,7 @@ export function uploadSingleImage(req, res, next) {
     if (!aborted) next(err);
   });
 
-  req.on('end', () => {
+  req.on('end', async () => {
     if (aborted) return;
     try {
       const body = Buffer.concat(chunks);
@@ -115,10 +151,13 @@ export function uploadSingleImage(req, res, next) {
               return next(new HttpError(400, 'File content does not match a valid image format'));
             }
 
-            fs.mkdirSync(UPLOADS_DIR, { recursive: true });
-            const filename = `${crypto.randomUUID()}${ext}`;
-            fs.writeFileSync(path.join(UPLOADS_DIR, filename), data);
-            uploaded = { filename, url: `/uploads/${filename}`, mimetype: mime, size: data.length };
+            const result = await uploadToCloudinary(data);
+            uploaded = {
+              filename: `${result.public_id}.${result.format}`,
+              url: result.secure_url,
+              mimetype: mime,
+              size: data.length,
+            };
             break;
           }
         }

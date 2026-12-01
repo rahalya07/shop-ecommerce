@@ -40,9 +40,11 @@ export default function AdminLayout() {
         }`}
       >
         <div className="mb-6 flex items-center gap-2.5 px-3">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-white">
-            <Icon.Bag className="h-4 w-4" />
-          </span>
+                  <img
+  src="/favicon.png"
+  alt=""
+  className="h-10 w-10 rounded-xl object-cover"
+/>
           <div>
             <p className="text-base font-extrabold tracking-tight">Shop Admin</p>
             <p className="text-[11px] text-muted">Management Console</p>
