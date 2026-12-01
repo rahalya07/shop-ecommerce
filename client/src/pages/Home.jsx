@@ -50,7 +50,7 @@ export default function Home() {
 
   const { items, pagination, loading, error } = useSelector((state) => state.products);
   const categories = [
-    { slug: '', name: 'All Products', image_url: categoryList[0]?.image_url},
+    { slug: '', name: 'All Products', image_url: categoryList[6]?.image_url},
     ...categoryList,
   ];
 
@@ -95,7 +95,7 @@ export default function Home() {
     setParams({});
   }
 
-  const spotlight = !query && !category && page === 1 && items.length > 0 ? items[6] || items[0] : null;
+  const spotlight = !query && !category && page === 1 && items.length > 0 ? items[5] || items[0] : null;
   const hasFilters = Boolean(query || category || minPrice || maxPrice || inStockOnly || sort !== 'newest');
 
   return (
@@ -144,7 +144,7 @@ export default function Home() {
                   <span className="mt-1 text-xs tracking-wide">pick</span>
                 </span>
                 <img
-                  src={spotlight.image_url || '/uploads/ceramic-mug.jpg'}
+                  src={spotlight.image_url}
                   alt={spotlight.name}
                   className="relative z-0 max-h-[280px] w-full object-contain drop-shadow-xl transition-transform duration-500 group-hover:scale-105 sm:max-h-[330px]"
                 />
@@ -176,7 +176,7 @@ export default function Home() {
               >
                 <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f5f7] p-2">
                   <img
-                    src={cat.image_url || CATEGORY_IMAGES[cat.slug] || '/uploads/ceramic-mug.jpg'}
+                    src={cat.image_url || CATEGORY_IMAGES[cat.slug] || ''}
                     alt=""
                     className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                   />
