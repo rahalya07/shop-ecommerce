@@ -126,8 +126,10 @@ export default function AuthPage({ mode }) {
 
   return (
     <main className="mx-auto max-w-4xl px-4 py-8 sm:py-14">
-      <div className="card grid overflow-hidden md:grid-cols-5">
-        <div className="relative flex flex-col justify-between bg-gradient-to-br from-surface-2 to-green-950/50 p-8 md:col-span-2">
+      <div
+        className={'card grid overflow-hidden md:grid-cols-5 md:min-h-[400px]'}
+      >
+        <div className="relative flex flex-col justify-center bg-gradient-to-br from-surface-2 to-green-950/50 p-8 md:col-span-2">
           <div>
             <span className="badge mb-4 border border-primary/30 bg-primary/15 text-primary-hover">
               <Icon.Shield className="h-3.5 w-3.5" /> OTP Secured

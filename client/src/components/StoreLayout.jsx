@@ -29,7 +29,7 @@ export default function StoreLayout() {
           </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Store</h3>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-2  text-[10px]">
               <li><Link to="/" className="text-muted hover:text-ink">All Products</Link></li>
               <li><Link to="/?inStock=true" className="text-muted hover:text-ink">In Stock Now</Link></li>
               <li><Link to="/cart" className="text-muted hover:text-ink">Shopping Cart</Link></li>
@@ -37,7 +37,7 @@ export default function StoreLayout() {
           </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Account</h3>
-            <ul className="mt-3 space-y-2 text-sm">
+            <ul className="mt-3 space-y-2 text-[10px]">
               <li><Link to="/profile" className="text-muted hover:text-ink">Profile & Addresses</Link></li>
               <li><Link to="/orders" className="text-muted hover:text-ink">Order History</Link></li>
               <li><Link to="/login" className="text-muted hover:text-ink">Sign In with OTP</Link></li>
@@ -46,7 +46,7 @@ export default function StoreLayout() {
           </div>
           <div>
             <h3 className="text-xs font-bold uppercase tracking-wider text-muted">Trust & Security</h3>
-            <ul className="mt-3 space-y-2.5 text-sm text-muted">
+            <ul className="mt-3 space-y-2.5 text-[10px] text-muted">
               <li className="flex items-center gap-2"><Icon.Shield className="h-4 w-4 text-success" /> 2-Step Email OTP Login</li>
               <li className="flex items-center gap-2"><Icon.Truck className="h-4 w-4 text-primary-hover" /> Free Doorstep Delivery</li>
               <li className="flex items-center gap-2"><Icon.Lock className="h-4 w-4 text-accent" /> Card & Cash on Delivery</li>

@@ -1,5 +1,8 @@
 // Wrapper around fetch: attaches bearer token, handles FormData, and refreshes expired access tokens once.
 
+const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
+const apiEndpoint = (path) => `${API_BASE_URL}/api${path}`;
+
 let onSessionRefreshed = null;
 let onSessionExpired = null;
 let refreshPromise = null;
@@ -11,7 +14,7 @@ export function configureApiAuth({ onRefresh, onExpire }) {
 
 async function tryRefreshToken() {
   if (!refreshPromise) {
-    refreshPromise = fetch('/api/auth/refresh', {
+    refreshPromise = fetch(apiEndpoint('/auth/refresh'), {
       method: 'POST',
       credentials: 'include',
       headers: { 'X-Requested-With': 'fetch' },
@@ -39,7 +42,7 @@ export async function api(path, { method = 'GET', body, _retried = false } = {})
     ...(auth?.token && { Authorization: `Bearer ${auth.token}` }),
   };
 
-  const response = await fetch(`/api${path}`, {
+  const response = await fetch(apiEndpoint(path), {
     method,
     credentials: 'include',
     headers,

@@ -74,23 +74,33 @@ function signRefreshToken(user) {
   );
 }
 
+function getRefreshCookieOptions() {
+  const sameSite = process.env.COOKIE_SAME_SITE || 'lax';
+  if (!['lax', 'none'].includes(sameSite)) {
+    throw new Error('COOKIE_SAME_SITE must be either "lax" or "none"');
+  }
+  const secure = process.env.NODE_ENV === 'production';
+  if (sameSite === 'none' && !secure) {
+    throw new Error('COOKIE_SAME_SITE=none requires NODE_ENV=production');
+  }
+
+  return {
+    httpOnly: true,
+    sameSite,
+    secure,
+    path: '/api/auth',
+  };
+}
+
 function setRefreshCookie(res, token) {
   res.cookie('refreshToken', token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/api/auth',
+    ...getRefreshCookieOptions(),
     maxAge: REFRESH_EXPIRES_MS,
   });
 }
 
 function clearRefreshCookie(res) {
-  res.clearCookie('refreshToken', {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
-    path: '/api/auth',
-  });
+  res.clearCookie('refreshToken', getRefreshCookieOptions());
 }
 
 function issueSession(res, user) {
