@@ -1,3 +1,4 @@
+import { Resend } from 'resend';
 import nodemailer from 'nodemailer';
 
 function escapeHtml(value) {
@@ -45,25 +46,28 @@ const OTP_COPY = {
 };
 
 // Sends an OTP email for registration, login verification, or password recovery.
-// If SMTP_USER / SMTP_PASS are not set in .env, logs to server console for local development.
 export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
   const copy = OTP_COPY[purpose] || OTP_COPY.register;
-  const transporter = getTransporter();
 
-  if (!transporter) {
-    if (isTest()) {
-      testOutbox.push({ type: 'otp', to, name, otp, purpose });
-      return;
-    }
-    console.log(`\n[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp} (expires in 5 min)\n`);
+  if (isTest()) {
+    testOutbox.push({ type: 'otp', to, name, otp, purpose });
     return;
   }
 
-  const { SMTP_USER, MAIL_FROM } = process.env;
-  const safeName = escapeHtml(name || 'there');
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    if (process.env.NODE_ENV == 'production') {
+      console.log(`\n[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp} (expires in 5 min)\n`);
+      return;
+    }
+    throw new Error('RESEND_API_KEY and RESEND_FROM_EMAIL must be configured to send OTP emails');
+  }
 
-  await transporter.sendMail({
-    from: MAIL_FROM || `Shop <${SMTP_USER}>`,
+  const safeName = escapeHtml(name || 'there');
+  const resend = new Resend(apiKey);
+  const { data, error } = await resend.emails.send({
+    from,
     to,
     subject: `${otp} — ${copy.subject}`,
     text: `Hi ${name || 'there'},\n\n${copy.intro}\n\nYour code: ${otp}\n\nIt expires in 5 minutes and can only be used once. If you did not request this, ignore this email.`,
@@ -76,13 +80,12 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
       <p style="margin:0;color:#64748b;font-size:12px">This code expires in <strong>5 minutes</strong> and is single-use. If you did not request this, you can safely ignore this email.</p>
     </div>`,
   });
-if (process.env.NODE_ENV !== 'production' && !isTest()) {
-  console.log(`[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp}`);
-}
+  if (error) throw new Error(`Resend could not send OTP email: ${error.message}`);
+  if (!data?.id) throw new Error('Resend did not return an email ID');
 }
 
 
-// Sends order confirmation email after successful checkout.
+// Sends order confirmation email after successful checkout using SMTP settings.
 export async function sendOrderConfirmationEmail({ to, name, orderId, total, items, paymentMethod, shippingAddress }) {
   const transporter = getTransporter();
 

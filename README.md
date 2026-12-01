@@ -26,7 +26,7 @@ A full-stack online store. Customers can find products, manage their account, an
 - **API server:** Node.js and Express. It handles sign-in, product data, carts, checkout, and admin actions.
 - **Database:** MySQL stores accounts, products, categories, addresses, carts, orders, and payment records.
 - **Images:** New admin uploads go to Cloudinary. MySQL stores the image URL, not the image itself. Existing `/uploads/...` product images still use the server's local uploads folder.
-- **Email:** SMTP can send one-time codes and order confirmations. Without SMTP settings, codes are printed in the server terminal for local development.
+- **Email:** Resend sends one-time codes for registration, login, and password recovery. SMTP can send order confirmations. Without Resend settings, codes are printed in the server terminal during local development.
 - **Protection:** Passwords are hashed; one-time codes expire; private and admin actions require the right account; requests are validated and rate-limited.
 
 ## Important demo limitations
@@ -49,15 +49,17 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Add your Cloudinary credentials:
+Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Add your Resend and Cloudinary credentials:
 
 ```text
+RESEND_API_KEY=your_resend_api_key
+RESEND_FROM_EMAIL=Shop <no-reply@your-verified-domain.com>
 CLOUDINARY_CLOUD_NAME=your_cloud_name
 CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Keep real credentials in `.env`; do not share or commit that file. SMTP email settings are optional.
+Verify the sender domain in Resend before using it. Keep real credentials in `.env`; do not share or commit that file. SMTP settings are optional and used only for order confirmation emails.
 
 Choose **one** database command:
 
@@ -89,3 +91,5 @@ Open the address printed by Vite, usually `http://localhost:5173`.
 The client uses `VITE_API_URL` as the API origin. Set it in Vercel to your Railway backend URL, for example `https://your-api.up.railway.app` (do not add `/api`). Set the backend's `CLIENT_URL` to the exact Vercel website origin.
 
 Vercel and Railway default domains are different sites. For refresh-token cookies, set `NODE_ENV=production` and `COOKIE_SAME_SITE=none` on Railway. A custom frontend and API domain under the same parent domain is more reliable where browsers restrict third-party cookies. Redeploy both services after changing their variables.
+
+On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend. SMTP variables are only needed if you want to send order-confirmation emails.

@@ -1,6 +1,4 @@
 -- Run automatically by `npm run db:setup`
-CREATE DATABASE IF NOT EXISTS shop_db;
-USE shop_db;
 
 CREATE TABLE IF NOT EXISTS users (
   id            INT AUTO_INCREMENT PRIMARY KEY,
