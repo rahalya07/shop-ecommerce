@@ -104,7 +104,9 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
     </div>`,
   });
   if (error) {
-    throw mailConfigurationError('RESEND_SEND_FAILED', error.message);
+    const sendError = mailConfigurationError('RESEND_SEND_FAILED', error.message);
+    sendError.statusCode = error.statusCode;
+    throw sendError;
   }
   if (!data?.id) {
     throw mailConfigurationError('RESEND_SEND_FAILED', 'Resend did not return an email ID');

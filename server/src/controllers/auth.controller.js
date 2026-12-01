@@ -130,13 +130,30 @@ async function issueOtp({ key, name, email, passwordHash, purpose }) {
   try {
     await sendOtpEmail({ to: email, name, otp, purpose });
   } catch (err) {
+    try {
+      await pool.query('DELETE FROM email_otps WHERE email = ? AND otp_hash = ?', [key, otpHash]);
+    } catch (cleanupError) {
+      console.error('Failed to clear OTP after email failure:', {
+        code: cleanupError?.code || 'DB_ERROR',
+        name: cleanupError?.name || 'Error',
+      });
+    }
+
+    const providerMessage = err instanceof Error ? err.message : 'Unknown email provider error';
+    const isDevelopment = process.env.NODE_ENV === 'development';
     console.error('OTP email delivery failed:', {
       provider: 'resend',
       code: err?.code || 'RESEND_ERROR',
       statusCode: err?.statusCode,
       name: err?.name || 'Error',
+      ...(isDevelopment ? { message: providerMessage } : {}),
     });
-    throw new HttpError(502, 'Could not send a verification email right now. Please try again later.');
+    throw new HttpError(
+      502,
+      isDevelopment
+        ? `Could not send a verification email: ${providerMessage}`
+        : 'Could not send a verification email right now. Please try again later.'
+    );
   }
 }
 
