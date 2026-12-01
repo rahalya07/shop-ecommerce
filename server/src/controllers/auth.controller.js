@@ -130,8 +130,11 @@ async function issueOtp({ key, name, email, passwordHash, purpose }) {
   try {
     await sendOtpEmail({ to: email, name, otp, purpose });
   } catch (err) {
-    console.error('Email error:', err.message);
-    throw new HttpError(502, 'Could not send the OTP email. Check Google SMTP settings in the backend environment.');
+    console.error('OTP email delivery failed:', {
+      code: err?.code || 'SMTP_ERROR',
+      name: err?.name || 'Error',
+    });
+    throw new HttpError(502, 'Could not send a verification email right now. Please try again later.');
   }
 }
 

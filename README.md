@@ -62,7 +62,7 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Enable 2-Step Verification on the Google account and create an App Password for SMTP. Keep real credentials in `.env`; do not share or commit that file. When SMTP is not configured in development, OTPs are printed to the terminal instead.
+Enable 2-Step Verification on the Google account and create an App Password for SMTP. Use port `465` for TLS or `587` for STARTTLS. Keep real credentials in `.env`; do not share or commit that file. When SMTP is not configured in development, OTPs are printed to the terminal instead; OTPs are never logged in production.
 
 Choose **one** database command:
 

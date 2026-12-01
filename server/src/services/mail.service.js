@@ -11,20 +11,42 @@ function escapeHtml(value) {
 
 export const testOutbox = [];
 const isTest = () => process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
-// const isDevelopment = () => process.env.NODE_ENV === 'development';
+const isDevelopment = () => process.env.NODE_ENV === 'development';
+const SMTP_TIMEOUT_MS = 20_000;
+let smtpTransporter;
+
+function smtpConfigurationError(code, message) {
+  const error = new Error(message);
+  error.code = code;
+  return error;
+}
 
 function getTransporter() {
   if (isTest()) return null;
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_USER || !SMTP_PASS) return null;
+  if (!SMTP_USER?.trim() || !SMTP_PASS) return null;
 
-  const port = Number(SMTP_PORT) || 465;
-  return nodemailer.createTransport({
-    host: SMTP_HOST || 'smtp.gmail.com',
-    port,
-    secure: port === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
-  });
+  const port = SMTP_PORT?.trim() ? Number(SMTP_PORT) : 465;
+  if (![465, 587].includes(port)) {
+    throw smtpConfigurationError('SMTP_INVALID_PORT', 'SMTP_PORT must be 465 or 587');
+  }
+
+  if (!smtpTransporter) {
+    smtpTransporter = nodemailer.createTransport({
+      host: SMTP_HOST?.trim() || 'smtp.gmail.com',
+      port,
+      secure: port === 465,
+      requireTLS: port === 587,
+      auth: { user: SMTP_USER.trim(), pass: SMTP_PASS },
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: SMTP_TIMEOUT_MS,
+      pool: true,
+      maxConnections: 2,
+      maxMessages: 100,
+    });
+  }
+  return smtpTransporter;
 }
 
 const OTP_COPY = {
@@ -54,14 +76,14 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
     return;
   }
 
-  // if (isDevelopment()) {
-    console.log(`[DEV MODE] ${purpose.toUpperCase()} OTP: ${otp}`);
-  // }
+  if (isDevelopment()) {
+    console.info(`[DEV MODE] ${purpose.toUpperCase()} OTP: ${otp}`);
+  }
 
   const transporter = getTransporter();
   if (!transporter) {
     if (isDevelopment()) return;
-    throw new Error('SMTP_USER and SMTP_PASS must be configured to send OTP emails');
+    throw smtpConfigurationError('SMTP_CONFIG_MISSING', 'SMTP_USER and SMTP_PASS must be configured to send OTP emails');
   }
 
   const { SMTP_USER, MAIL_FROM } = process.env;
@@ -92,8 +114,11 @@ export async function sendOrderConfirmationEmail({ to, name, orderId, total, ite
       testOutbox.push({ type: 'order', to, orderId, total, paymentMethod });
       return;
     }
-    console.log(`\n[DEV MODE] Order confirmation #${orderId} emailed to ${to} — Total: ${total} (${paymentMethod})\n`);
-    return;
+    if (isDevelopment()) {
+      console.info(`[DEV MODE] Order confirmation email not sent: SMTP is not configured.`);
+      return;
+    }
+    throw smtpConfigurationError('SMTP_CONFIG_MISSING', 'SMTP_USER and SMTP_PASS must be configured to send order confirmation emails');
   }
 
   const { SMTP_USER, MAIL_FROM } = process.env;
