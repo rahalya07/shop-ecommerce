@@ -92,4 +92,4 @@ The client uses `VITE_API_URL` as the API origin. Set it in Vercel to your Railw
 
 Vercel and Railway default domains are different sites. For refresh-token cookies, set `NODE_ENV=production` and `COOKIE_SAME_SITE=none` on Railway. A custom frontend and API domain under the same parent domain is more reliable where browsers restrict third-party cookies. Redeploy both services after changing their variables.
 
-On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend, then redeploy the backend. Configure the Google SMTP variables only if you want order-confirmation emails.
+<!-- On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend, then redeploy the backend. Configure the Google SMTP variables only if you want order-confirmation emails. -->

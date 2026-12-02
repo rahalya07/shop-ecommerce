@@ -1,5 +1,3 @@
-
-
 import nodemailer from 'nodemailer';
 
 function escapeHtml(value) {
