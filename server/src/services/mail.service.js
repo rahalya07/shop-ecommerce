@@ -12,9 +12,6 @@ function escapeHtml(value) {
 export const testOutbox = [];
 const isTest = () => process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
 
-
-import nodemailer from 'nodemailer';
-
 let transporter;
 
 function getTransporter() {
