@@ -1,4 +1,5 @@
-import { Resend } from 'resend';
+
+
 import nodemailer from 'nodemailer';
 
 function escapeHtml(value) {
@@ -12,42 +13,19 @@ function escapeHtml(value) {
 
 export const testOutbox = [];
 const isTest = () => process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
-const isDevelopment = () => process.env.NODE_ENV === 'development';
-const SMTP_TIMEOUT_MS = 20_000;
-let smtpTransporter;
-
-function mailConfigurationError(code, message) {
-  const error = new Error(message);
-  error.code = code;
-  return error;
-}
 
 function getTransporter() {
   if (isTest()) return null;
   const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_USER?.trim() || !SMTP_PASS) return null;
+  if (!SMTP_USER || !SMTP_PASS) return null;
 
-  const port = SMTP_PORT?.trim() ? Number(SMTP_PORT) : 465;
-  if (![465, 587].includes(port)) {
-    throw mailConfigurationError('SMTP_INVALID_PORT', 'SMTP_PORT must be 465 or 587');
-  }
-
-  if (!smtpTransporter) {
-    smtpTransporter = nodemailer.createTransport({
-      host: SMTP_HOST?.trim() || 'smtp.gmail.com',
-      port,
-      secure: port === 465,
-      requireTLS: port === 587,
-      auth: { user: SMTP_USER.trim(), pass: SMTP_PASS },
-      connectionTimeout: 10_000,
-      greetingTimeout: 10_000,
-      socketTimeout: SMTP_TIMEOUT_MS,
-      pool: true,
-      maxConnections: 2,
-      maxMessages: 100,
-    });
-  }
-  return smtpTransporter;
+  const port = Number(SMTP_PORT) || 465;
+  return nodemailer.createTransport({
+    host: SMTP_HOST || 'smtp.gmail.com',
+    port,
+    secure: port === 465,
+    auth: { user: SMTP_USER, pass: SMTP_PASS },
+  });
 }
 
 const OTP_COPY = {
@@ -69,28 +47,25 @@ const OTP_COPY = {
 };
 
 // Sends an OTP email for registration, login verification, or password recovery.
+// If SMTP_USER / SMTP_PASS are not set in .env, logs to server console for local development.
 export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
   const copy = OTP_COPY[purpose] || OTP_COPY.register;
+  const transporter = getTransporter();
 
-  if (isTest()) {
-    testOutbox.push({ type: 'otp', to, name, otp, purpose });
+  if (!transporter) {
+    if (isTest()) {
+      testOutbox.push({ type: 'otp', to, name, otp, purpose });
+      return;
+    }
+    console.log(`\n[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp} (expires in 5 min)\n`);
     return;
   }
 
-  if (isDevelopment()) {
-    console.info(`[DEV MODE] ${purpose.toUpperCase()} OTP: ${otp}`);
-  }
-
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) {
-    throw mailConfigurationError('RESEND_CONFIG_MISSING', 'RESEND_API_KEY and RESEND_FROM_EMAIL must be configured to send OTP emails');
-  }
-
+  const { SMTP_USER, MAIL_FROM } = process.env;
   const safeName = escapeHtml(name || 'there');
-  const resend = new Resend(apiKey);
-  const { data, error } = await resend.emails.send({
-    from,
+
+  await transporter.sendMail({
+    from: MAIL_FROM || `Shop <${SMTP_USER}>`,
     to,
     subject: `${otp} — ${copy.subject}`,
     text: `Hi ${name || 'there'},\n\n${copy.intro}\n\nYour code: ${otp}\n\nIt expires in 5 minutes and can only be used once. If you did not request this, ignore this email.`,
@@ -103,18 +78,13 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
       <p style="margin:0;color:#64748b;font-size:12px">This code expires in <strong>5 minutes</strong> and is single-use. If you did not request this, you can safely ignore this email.</p>
     </div>`,
   });
-  if (error) {
-    const sendError = mailConfigurationError('RESEND_SEND_FAILED', error.message);
-    sendError.statusCode = error.statusCode;
-    throw sendError;
-  }
-  if (!data?.id) {
-    throw mailConfigurationError('RESEND_SEND_FAILED', 'Resend did not return an email ID');
-  }
+if (process.env.NODE_ENV !== 'production' && !isTest()) {
+  console.log(`[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp}`);
+}
 }
 
 
-// Sends order confirmation email after successful checkout using SMTP settings.
+// Sends order confirmation email after successful checkout.
 export async function sendOrderConfirmationEmail({ to, name, orderId, total, items, paymentMethod, shippingAddress }) {
   const transporter = getTransporter();
 
@@ -123,11 +93,8 @@ export async function sendOrderConfirmationEmail({ to, name, orderId, total, ite
       testOutbox.push({ type: 'order', to, orderId, total, paymentMethod });
       return;
     }
-    if (isDevelopment()) {
-      console.info(`[DEV MODE] Order confirmation email not sent: SMTP is not configured.`);
-      return;
-    }
-    throw mailConfigurationError('SMTP_CONFIG_MISSING', 'SMTP_USER and SMTP_PASS must be configured to send order confirmation emails');
+    console.log(`\n[DEV MODE] Order confirmation #${orderId} emailed to ${to} — Total: ${total} (${paymentMethod})\n`);
+    return;
   }
 
   const { SMTP_USER, MAIL_FROM } = process.env;

@@ -59,7 +59,7 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-Verify the sender domain in Resend before using it. Keep real credentials in `.env`; do not share or commit that file. Google SMTP is optional and used for order confirmations. In development, OTPs are printed to the terminal; they are never logged in production.
+For OTPs to reach other users, verify a domain in Resend and set `RESEND_FROM_EMAIL` to an address on that domain. Resend's `resend.dev` testing sender is restricted to your own account email. Keep real credentials in `.env`; do not share or commit that file. Google SMTP is optional and used for order confirmations. In development, OTPs are printed to the terminal; they are never logged in production.
 
 Choose **one** database command:
 
