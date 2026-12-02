@@ -9,6 +9,7 @@ import { formatMoney } from '../utils/format.js';
 import { api } from '../api/client.js';
 
 const CATEGORY_IMAGES = {
+  all: '/uploads/canvas-tote.jpg',
   electronics: '/uploads/wireless-headphones.jpg',
   workspace: '/uploads/mechanical-keyboard.jpg',
   bags: '/uploads/laptop-backpack.jpg',
@@ -50,7 +51,7 @@ export default function Home() {
 
   const { items, pagination, loading, error } = useSelector((state) => state.products);
   const categories = [
-    { slug: '', name: 'All Products', image_url: categoryList[6]?.image_url},
+    { slug: '', name: 'All Products', image_url: CATEGORY_IMAGES.all },
     ...categoryList,
   ];
 
@@ -175,10 +176,15 @@ export default function Home() {
                 }`}
               >
                 <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f5f7] p-2">
-                 <img
-  src={cat.image_url || CATEGORY_IMAGES[cat.slug] || '/uploads/placeholder.jpg'}
-  alt=""
-/>
+                  <img
+                    src={CATEGORY_IMAGES[cat.slug] || cat.image_url || '/uploads/ceramic-mug.jpg'}
+                    alt=""
+                    loading="lazy"
+                    onError={(e) => {
+                      e.currentTarget.src = '/uploads/ceramic-mug.jpg';
+                    }}
+                    className="h-full w-full object-contain"
+                  />
                 </span>
                 <span className="text-xs font-bold leading-tight">{cat.name}</span>
               </button>

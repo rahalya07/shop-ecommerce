@@ -76,7 +76,7 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
       <p style="margin:0;color:#64748b;font-size:12px">This code expires in <strong>5 minutes</strong> and is single-use. If you did not request this, you can safely ignore this email.</p>
     </div>`,
   });
-if (process.env.NODE_ENV !== 'production' && !isTest()) {
+if (process.env.NODE_ENV !== 'production' && isTest()) {
   console.log(`[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp}`);
 }
 }
