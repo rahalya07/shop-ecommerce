@@ -142,8 +142,8 @@ async function issueOtp({ key, name, email, passwordHash, purpose }) {
     const providerMessage = err instanceof Error ? err.message : 'Unknown email provider error';
     const isDevelopment = process.env.NODE_ENV === 'development';
     console.error('OTP email delivery failed:', {
-      provider: 'gmail-smtp',
-code: err?.code || 'SMTP_ERROR',
+      provider: 'resend',
+      code: err?.code || 'RESEND_ERROR',
       statusCode: err?.statusCode,
       name: err?.name || 'Error',
       ...(isDevelopment ? { message: providerMessage } : {}),

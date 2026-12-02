@@ -6,7 +6,7 @@ import ProductCard from '../components/ProductCard.jsx';
 import Message from '../components/Message.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { formatMoney } from '../utils/format.js';
-import { api } from '../api/client.js';
+import { api, resolveAssetUrl } from '../api/client.js';
 
 const CATEGORY_IMAGES = {
   all: '/uploads/canvas-tote.jpg',
@@ -177,9 +177,8 @@ export default function Home() {
               >
                 <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f5f7] p-2">
                   <img
-                    src={CATEGORY_IMAGES[cat.slug] || cat.image_url }
+                    src={resolveAssetUrl(CATEGORY_IMAGES[cat.slug] || cat.image_url)}
                     alt=""
-                    
                     className="h-full w-full object-contain"
                   />
                 </span>

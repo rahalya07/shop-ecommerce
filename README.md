@@ -26,7 +26,7 @@ A full-stack online store. Customers can find products, manage their account, an
 - **API server:** Node.js and Express. It handles sign-in, product data, carts, checkout, and admin actions.
 - **Database:** MySQL stores accounts, products, categories, addresses, carts, orders, and payment records.
 - **Images:** New admin uploads go to Cloudinary. MySQL stores the image URL, not the image itself. Existing `/uploads/...` product images still use the server's local uploads folder.
-- **Email:** Resend sends one-time codes for registration, login, and password recovery. Google SMTP sends order confirmations. OTPs are printed to the console during local development, but never logged in production.
+- **Email:** Resend sends one-time codes for registration, login, and password recovery, plus order confirmations after checkout.
 - **Protection:** Passwords are hashed; one-time codes expire; private and admin actions require the right account; requests are validated and rate-limited.
 
 ## Important demo limitations
@@ -49,7 +49,7 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Keep `NODE_ENV=development` locally to print OTPs to the terminal. Add your Resend and Cloudinary credentials:
+Edit `server/.env` with your MySQL details, token secrets, and admin email/password. Add your Resend and Cloudinary credentials:
 
 ```text
 RESEND_API_KEY=your_resend_api_key
@@ -59,7 +59,7 @@ CLOUDINARY_API_KEY=your_api_key
 CLOUDINARY_API_SECRET=your_api_secret
 ```
 
-For OTPs to reach other users, verify a domain in Resend and set `RESEND_FROM_EMAIL` to an address on that domain. Resend's `resend.dev` testing sender is restricted to your own account email. Keep real credentials in `.env`; do not share or commit that file. Google SMTP is optional and used for order confirmations. In development, OTPs are printed to the terminal; they are never logged in production.
+Resend handles OTP and order-confirmation emails in both development and production. Verify a domain in Resend and set `RESEND_FROM_EMAIL` to an address on that domain; Resend's `resend.dev` testing sender is restricted to your own account email. Order emails are sent after the order is committed, so a mail failure does not undo a successful checkout. Keep real credentials in `.env`; do not share or commit that file.
 
 Choose **one** database command:
 
@@ -92,4 +92,4 @@ The client uses `VITE_API_URL` as the API origin. Set it in Vercel to your Railw
 
 Vercel and Railway default domains are different sites. For refresh-token cookies, set `NODE_ENV=production` and `COOKIE_SAME_SITE=none` on Railway. A custom frontend and API domain under the same parent domain is more reliable where browsers restrict third-party cookies. Redeploy both services after changing their variables.
 
-<!-- On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend, then redeploy the backend. Configure the Google SMTP variables only if you want order-confirmation emails. -->
+On Railway, set `RESEND_API_KEY` and `RESEND_FROM_EMAIL` on the backend service. Use a sender address on a domain verified in Resend, then redeploy the backend.

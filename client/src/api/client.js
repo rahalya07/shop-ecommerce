@@ -3,6 +3,11 @@
 const API_BASE_URL = (import.meta.env.VITE_API_URL || '').replace(/\/+$/, '');
 const apiEndpoint = (path) => `${API_BASE_URL}/api${path}`;
 
+export function resolveAssetUrl(url) {
+  if (typeof url !== 'string' || !url.startsWith('/uploads/')) return url;
+  return `${API_BASE_URL}${url}`;
+}
+
 let onSessionRefreshed = null;
 let onSessionExpired = null;
 let refreshPromise = null;
