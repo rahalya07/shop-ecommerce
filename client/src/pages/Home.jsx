@@ -177,12 +177,9 @@ export default function Home() {
               >
                 <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f5f7] p-2">
                   <img
-                    src={CATEGORY_IMAGES[cat.slug] || cat.image_url || '/uploads/ceramic-mug.jpg'}
+                    src={CATEGORY_IMAGES[cat.slug] || cat.image_url }
                     alt=""
-                    loading="lazy"
-                    onError={(e) => {
-                      e.currentTarget.src = '/uploads/ceramic-mug.jpg';
-                    }}
+                    
                     className="h-full w-full object-contain"
                   />
                 </span>
