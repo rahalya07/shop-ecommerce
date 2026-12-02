@@ -175,11 +175,10 @@ export default function Home() {
                 }`}
               >
                 <span className="flex h-20 w-full items-center justify-center overflow-hidden rounded-xl bg-[#f4f5f7] p-2">
-                  <img
-                    src={cat.image_url || CATEGORY_IMAGES[cat.slug] || ''}
-                    alt=""
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                  />
+                 <img
+  src={cat.image_url || CATEGORY_IMAGES[cat.slug] || '/uploads/placeholder.jpg'}
+  alt="all products"
+/>
                 </span>
                 <span className="text-xs font-bold leading-tight">{cat.name}</span>
               </button>
