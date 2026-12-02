@@ -12,19 +12,53 @@ function escapeHtml(value) {
 export const testOutbox = [];
 const isTest = () => process.env.NODE_ENV === 'test' || Boolean(process.env.NODE_TEST_CONTEXT);
 
+
+import nodemailer from 'nodemailer';
+
+let transporter;
+
 function getTransporter() {
-  if (isTest()) return null;
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_USER || !SMTP_PASS) return null;
+  if (process.env.NODE_ENV === 'test') {
+    return null;
+  }
+
+  if (transporter) {
+    return transporter;
+  }
+
+  const {
+    SMTP_HOST,
+    SMTP_PORT,
+    SMTP_USER,
+    SMTP_PASS
+  } = process.env;
+
+  if (!SMTP_USER || !SMTP_PASS) {
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SMTP credentials missing!');
+    }
+
+    return null;
+  }
 
   const port = Number(SMTP_PORT) || 465;
-  return nodemailer.createTransport({
+
+  transporter = nodemailer.createTransport({
     host: SMTP_HOST || 'smtp.gmail.com',
     port,
     secure: port === 465,
-    auth: { user: SMTP_USER, pass: SMTP_PASS },
+    auth: {
+      user: SMTP_USER,
+      pass: SMTP_PASS.replace(/\s/g, '')
+    },
+    connectionTimeout: 15000,
+    greetingTimeout: 15000,
+    socketTimeout: 20000
   });
+
+  return transporter;
 }
+
 
 const OTP_COPY = {
   register: {
@@ -46,7 +80,13 @@ const OTP_COPY = {
 
 // Sends an OTP email for registration, login verification, or password recovery.
 // If SMTP_USER / SMTP_PASS are not set in .env, logs to server console for local development.
-export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
+
+export async function sendOtpEmail({
+  to,
+  name,
+  otp,
+  purpose = 'register'
+}) {
   const copy = OTP_COPY[purpose] || OTP_COPY.register;
   const transporter = getTransporter();
 
@@ -55,9 +95,18 @@ export async function sendOtpEmail({ to, name, otp, purpose = 'register' }) {
       testOutbox.push({ type: 'otp', to, name, otp, purpose });
       return;
     }
-    console.log(`\n[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp} (expires in 5 min)\n`);
+
+    if (process.env.NODE_ENV === 'production') {
+      throw new Error('SMTP credentials are not configured');
+    }
+
+    console.log(
+      `[DEV MODE] ${purpose.toUpperCase()} OTP for ${to}: ${otp}`
+    );
     return;
   }
+
+  // Keep your existing sendMail() implementation below.
 
   const { SMTP_USER, MAIL_FROM } = process.env;
   const safeName = escapeHtml(name || 'there');
